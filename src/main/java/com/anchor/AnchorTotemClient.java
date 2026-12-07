@@ -1,55 +1,59 @@
-package com.anchor.anchortotem;
+
+package com.anchor;
 
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.render.RenderTickCounter;
+import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
 
-/** Client entrypoint for AnchorTotem. */
-public final class AnchorTotemClient implements ClientModInitializer {
+public class AnchorTotemClient implements ClientModInitializer {
+
+    // HUD position (modifiable by the config screen)
+    public static int hudX = 8;
+    public static int hudY = 8;
+
     @Override
     public void onInitializeClient() {
-        AnchorTotemConfig.load();
-
-        // The callback runs on the client and does not require a server-side mod.
-        HudRenderCallback.EVENT.register((drawContext, tickCounter) -> {
-            MinecraftClient client = MinecraftClient.getInstance();
-            if (client.player == null || client.world == null || client.options.hudHidden) {
-                return;
-            }
-
-            int total = countTotems(client);
-            Text label = Text.literal("Totem Counter: " + total);
-            drawContext.drawTextWithShadow(
-                    client.textRenderer,
-                    label,
-                    AnchorTotemConfig.x,
-                    AnchorTotemConfig.y,
-                    AnchorTotemConfig.textColor
-            );
-        });
+        HudElementRegistry.addLast(
+            Identifier.of("anchortotem", "totem_counter"),
+            AnchorTotemClient::renderHud
+        );
     }
 
-    private static int countTotems(MinecraftClient client) {
-        int total = 0;
-        var inventory = client.player.getInventory();
+    private static void renderHud(DrawContext context, RenderTickCounter tickCounter) {
+        MinecraftClient client = MinecraftClient.getInstance();
 
-        // main contains all 36 normal inventory slots, including the hotbar.
-        for (ItemStack stack : inventory.main) {
+        // Only display when the player is in-game
+        if (client.player == null || client.world == null) {
+            return;
+        }
+
+        PlayerInventory inventory = client.player.getInventory();
+
+        int totemCount = 0;
+
+        // Count Totems in every inventory slot, including offhand
+        for (int i = 0; i < inventory.size(); i++) {
+            ItemStack stack = inventory.getStack(i);
+
             if (stack.isOf(Items.TOTEM_OF_UNDYING)) {
-                total += stack.getCount();
+                totemCount += stack.getCount();
             }
         }
 
-        // Include the offhand as part of the player's carried inventory.
-        for (ItemStack stack : inventory.offHand) {
-            if (stack.isOf(Items.TOTEM_OF_UNDYING)) {
-                total += stack.getCount();
-            }
-        }
+        String text = "Totem Counter: " + totemCount;
 
-        return total;
+        context.drawTextWithShadow(
+            client.textRenderer,
+            text,
+            hudX,
+            hudY,
+            0xFFFFFF
+        );
     }
 }
