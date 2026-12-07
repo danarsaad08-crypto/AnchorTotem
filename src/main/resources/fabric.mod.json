@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "anchortotem",
+  "version": "${version}",
+  "name": "AnchorTotem",
+  "description": "A simple client-side HUD that counts Totems of Undying in your inventory.",
+  "authors": ["Anchor"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.anchor.anchortotem.AnchorTotemClient"],
+    "modmenu": ["com.anchor.anchortotem.AnchorTotemModMenu"]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "1.21.11",
+    "java": ">=21",
+    "fabric-api": "*",
+    "cloth-config": "*",
+    "modmenu": "*"
+  }
+}
